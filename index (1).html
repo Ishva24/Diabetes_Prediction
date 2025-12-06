@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction &amp; AI Medical Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-icon">⚕️</div>
+            <h1>Diabetes Prediction &amp; AI Medical Assistant</h1>
+            <p class="subtitle">Predict diabetes risk and get personalized medical guidance</p>
+        </header>
+
+        <!-- Information Section -->
+        <section class="info-section">
+            <div class="info-card">
+                <h2>📊 About This System</h2>
+                <p>This diabetes prediction system uses machine learning algorithms trained on the <strong>Pima Indians Diabetes Dataset</strong> to assess your risk of developing diabetes based on key health metrics.</p>
+                <p>The system analyzes 8 different health parameters to provide you with a comprehensive risk assessment.</p>
+                <div class="disclaimer">
+                    <strong>⚠️ Disclaimer:</strong> This tool is for <strong>educational purposes only</strong>. Always consult qualified healthcare professionals for medical advice, diagnosis, or treatment.
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid-assistant">
+            <!-- Left Panel - Health Assessment -->
+            <section class="input-section left-panel">
+                <div class="section-card">
+                    <h2>📝 Health Assessment</h2>
+                    <form id="diabetesForm">
+                        <!-- Pregnancies -->
+                        <div class="form-group">
+                            <label for="pregnancies">Number of Pregnancies</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="pregnancies" name="pregnancies" min="0" max="17" value="1" step="1">
+                                <input type="number" id="pregnancies-value" min="0" max="17" value="1" step="1">
+                            </div>
+                            <small>Range: 0-17</small>
+                        </div>
+
+                        <!-- Glucose -->
+                        <div class="form-group">
+                            <label for="glucose">Glucose Level (mg/dL)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="glucose" name="glucose" min="0" max="200" value="120" step="1">
+                                <input type="number" id="glucose-value" min="0" max="200" value="120" step="1">
+                            </div>
+                            <small>2-hour plasma glucose concentration • Normal: 70-140 mg/dL</small>
+                        </div>
+
+                        <!-- Blood Pressure -->
+                        <div class="form-group">
+                            <label for="bloodPressure">Blood Pressure (mm Hg)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="bloodPressure" name="bloodPressure" min="0" max="122" value="70" step="1">
+                                <input type="number" id="bloodPressure-value" min="0" max="122" value="70" step="1">
+                            </div>
+                            <small>Diastolic blood pressure • Normal: &lt;80 mm Hg</small>
+                        </div>
+
+                        <!-- Skin Thickness -->
+                        <div class="form-group">
+                            <label for="skinThickness">Skin Thickness (mm)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="skinThickness" name="skinThickness" min="0" max="100" value="20" step="1">
+                                <input type="number" id="skinThickness-value" min="0" max="100" value="20" step="1">
+                            </div>
+                            <small>Triceps skin fold thickness</small>
+                        </div>
+
+                        <!-- Insulin -->
+                        <div class="form-group">
+                            <label for="insulin">Insulin Level (mu U/ml)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="insulin" name="insulin" min="0" max="846" value="80" step="1">
+                                <input type="number" id="insulin-value" min="0" max="846" value="80" step="1">
+                            </div>
+                            <small>2-hour serum insulin • Normal: &lt;200 mu U/ml</small>
+                        </div>
+
+                        <!-- BMI -->
+                        <div class="form-group">
+                            <label for="bmi">BMI (Body Mass Index)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="bmi" name="bmi" min="0" max="70" value="25" step="0.1">
+                                <input type="number" id="bmi-value" min="0" max="70" value="25" step="0.1">
+                            </div>
+                            <small>Weight in kg/(height in m)² • Normal: 18.5-24.9</small>
+                        </div>
+
+                        <!-- Diabetes Pedigree Function -->
+                        <div class="form-group">
+                            <label for="pedigree">Diabetes Pedigree Function</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="pedigree" name="pedigree" min="0" max="2.5" value="0.5" step="0.01">
+                                <input type="number" id="pedigree-value" min="0" max="2.5" value="0.5" step="0.01">
+                            </div>
+                            <small>Genetic predisposition score • Higher values indicate stronger family history</small>
+                        </div>
+
+                        <!-- Age -->
+                        <div class="form-group">
+                            <label for="age">Age (years)</label>
+                            <div class="input-wrapper">
+                                <input type="range" id="age" name="age" min="21" max="120" value="30" step="1">
+                                <input type="number" id="age-value" min="21" max="120" value="30" step="1">
+                            </div>
+                            <small>Range: 21-120 years</small>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-predict" id="predictBtn">
+                                <span class="btn-text">🔍 Analyze Health Risk</span>
+                                <span class="loading-spinner" style="display: none;">⏳</span>
+                            </button>
+                            <button type="button" class="btn btn-reset" id="resetBtn">🔄 Reset</button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Prediction Result -->
+                <div class="section-card prediction-result" id="predictionResult" style="display: none;">
+                    <h2>📊 Risk Assessment</h2>
+                    <div class="result-display" id="resultDisplay">
+                        <div class="result-icon" id="resultIcon">🎯</div>
+                        <h3 id="resultMessage">-</h3>
+                        <div class="risk-percentage" id="riskPercentage">--</div>
+                    </div>
+                    <div class="risk-meter-container">
+                        <div class="risk-meter">
+                            <div class="risk-meter-fill" id="riskMeterFill"></div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>Low</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <div class="risk-factors-compact" id="riskFactorsCompact"></div>
+                </div>
+            </section>
+
+            <!-- Right Panel - AI Medical Assistant -->
+            <section class="assistant-section right-panel">
+                <div class="section-card assistant-card">
+                    <h2>🤖 AI Medical Assistant</h2>
+                    <p class="assistant-subtitle">Get instant medical guidance and information</p>
+                    
+                    <!-- Quick Action Buttons -->
+                    <div class="quick-actions">
+                        <button class="action-btn" data-action="overview">
+                            <span class="action-icon">📋</span>
+                            <span class="action-text">Diabetes Overview</span>
+                        </button>
+                        <button class="action-btn" data-action="symptoms">
+                            <span class="action-icon">🩺</span>
+                            <span class="action-text">Symptoms &amp; Diagnosis</span>
+                        </button>
+                        <button class="action-btn" data-action="treatment">
+                            <span class="action-icon">💊</span>
+                            <span class="action-text">Treatment Options</span>
+                        </button>
+                        <button class="action-btn" data-action="prevention">
+                            <span class="action-icon">🥗</span>
+                            <span class="action-text">Prevention &amp; Care</span>
+                        </button>
+                        <button class="action-btn" data-action="prognosis">
+                            <span class="action-icon">🔬</span>
+                            <span class="action-text">Prognosis &amp; Research</span>
+                        </button>
+                        <button class="action-btn" data-action="hospitals">
+                            <span class="action-icon">🏥</span>
+                            <span class="action-text">Find Hospitals</span>
+                        </button>
+                        <button class="action-btn" data-action="specialist">
+                            <span class="action-icon">👨‍⚕️</span>
+                            <span class="action-text">Consult Specialist</span>
+                        </button>
+                        <button class="action-btn" data-action="report">
+                            <span class="action-icon">📄</span>
+                            <span class="action-text">Download Report</span>
+                        </button>
+                        <button class="action-btn" data-action="question">
+                            <span class="action-icon">❓</span>
+                            <span class="action-text">Ask Question</span>
+                        </button>
+                        <button class="action-btn" data-action="emergency">
+                            <span class="action-icon">🚨</span>
+                            <span class="action-text">Emergency Help</span>
+                        </button>
+                        <button class="action-btn" data-action="support">
+                            <span class="action-icon">💚</span>
+                            <span class="action-text">Emotional Support</span>
+                        </button>
+                        <button class="action-btn" data-action="clear">
+                            <span class="action-icon">🔄</span>
+                            <span class="action-text">Clear Chat</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Chat Interface -->
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message bot-message">
+                                <div class="message-content">
+                                    <p>👋 Hello! I'm your AI Medical Assistant. I'm here to help you understand diabetes, answer your questions, and provide guidance.</p>
+                                    <p>Click any button above or ask me anything about diabetes care, symptoms, treatment, or prevention.</p>
+                                </div>
+                                <div class="message-time">Just now</div>
+                            </div>
+                        </div>
+                        
+                        <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" class="chat-input" placeholder="Ask me anything about diabetes..." maxlength="500">
+                        <button class="chat-send-btn" id="chatSendBtn">
+                            <span>➤</span>
+                        </button>
+                        <div class="char-counter" id="charCounter">0/500</div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- Modals -->
+        <div class="modal" id="hospitalModal">
+            <div class="modal-content">
+                <button class="modal-close" id="closeHospitalModal">&times;</button>
+                <h2>🏥 Find Hospitals &amp; Specialists</h2>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="locationInput">Enter Your Location</label>
+                        <input type="text" id="locationInput" class="form-control" placeholder="City, State">
+                        <button class="btn btn-primary" id="searchHospitals" style="margin-top: 12px;">Search</button>
+                    </div>
+                    <div id="hospitalGuidance" style="display: none;">
+                        <h3>How to Find Diabetes Specialists:</h3>
+                        <ul>
+                            <li><strong>Search online:</strong> Use Google Maps or health directories to find endocrinologists near you</li>
+                            <li><strong>Ask your doctor:</strong> Request a referral from your primary care physician</li>
+                            <li><strong>Check insurance:</strong> Verify the specialist accepts your insurance plan</li>
+                            <li><strong>Look for certifications:</strong> Board-certified endocrinologists specialize in diabetes</li>
+                        </ul>
+                        <h3>Questions to Ask Your Doctor:</h3>
+                        <ul>
+                            <li>What type of diabetes do I have or am I at risk for?</li>
+                            <li>What tests do I need?</li>
+                            <li>What treatment options are available?</li>
+                            <li>How often should I check my blood sugar?</li>
+                            <li>What lifestyle changes should I make?</li>
+                        </ul>
+                        <h3>Diabetes Centers of Excellence:</h3>
+                        <p>Look for American Diabetes Association (ADA) recognized programs in your area for comprehensive care.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="reportModal">
+            <div class="modal-content">
+                <button class="modal-close" id="closeReportModal">&times;</button>
+                <h2>📄 Health Assessment Report</h2>
+                <div class="modal-body">
+                    <div id="reportPreview" class="report-preview"></div>
+                    <button class="btn btn-primary" id="downloadReportBtn">📥 Download Report</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="emergencyModal">
+            <div class="modal-content emergency-content">
+                <button class="modal-close" id="closeEmergencyModal">&times;</button>
+                <h2>🚨 Emergency Information</h2>
+                <div class="modal-body">
+                    <div class="emergency-warning">
+                        <p><strong>⚠️ If you're experiencing a medical emergency, call 911 immediately!</strong></p>
+                    </div>
+                    <h3>Diabetes Emergency Symptoms:</h3>
+                    <div class="symptom-checklist">
+                        <label><input type="checkbox"> Blood sugar &gt; 300 mg/dL</label>
+                        <label><input type="checkbox"> Fruity-smelling breath</label>
+                        <label><input type="checkbox"> Rapid breathing</label>
+                        <label><input type="checkbox"> Confusion or disorientation</label>
+                        <label><input type="checkbox"> Severe abdominal pain</label>
+                        <label><input type="checkbox"> Nausea or vomiting</label>
+                        <label><input type="checkbox"> Extreme weakness</label>
+                        <label><input type="checkbox"> Loss of consciousness</label>
+                    </div>
+                    <h3>What to Do:</h3>
+                    <ol>
+                        <li><strong>Call 911</strong> if experiencing severe symptoms</li>
+                        <li><strong>Check blood sugar</strong> if possible</li>
+                        <li><strong>Stay calm</strong> and don't drive yourself</li>
+                        <li><strong>Have someone stay with you</strong></li>
+                        <li><strong>Bring medications</strong> and medical records to ER</li>
+                    </ol>
+                    <div class="emergency-contacts">
+                        <p><strong>Emergency: 911</strong></p>
+                        <p><strong>Poison Control: 1-800-222-1222</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Results Section (moved to bottom) -->
+        <section class="full-results-section" id="fullResultsSection" style="display: none;">
+            <div class="section-card">
+                <div class="section-card" id="resultsCard" style="display: block;">
+                    <h2>📈 Prediction Results</h2>
+                    
+                    <div class="result-display" id="resultDisplay">
+                        <div class="result-icon" id="resultIcon">🎯</div>
+                        <h3 id="resultMessage">-</h3>
+                        <div class="risk-percentage" id="riskPercentage">--</div>
+                    </div>
+
+                    <!-- Risk Meter -->
+                    <div class="risk-meter-container">
+                        <h4>Risk Level</h4>
+                        <div class="risk-meter">
+                            <div class="risk-meter-fill" id="riskMeterFill"></div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>Low</span>
+                            <span>Medium</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+
+                    <!-- Risk Factors -->
+                    <div class="risk-factors" id="riskFactors">
+                        <h4>⚠️ Identified Risk Factors</h4>
+                        <ul id="riskFactorsList"></ul>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="recommendations" id="recommendations">
+                        <h4>💡 Recommendations</h4>
+                        <ul id="recommendationsList"></ul>
+                    </div>
+                </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Placeholder when no prediction -->
+        <section style="display: none;">
+            <div class="section-card placeholder-card" id="placeholderCard">
+                    <div class="placeholder-content">
+                        <div class="placeholder-icon">🩺</div>
+                        <h3>Ready to Assess Your Risk?</h3>
+                        <p>Enter your health parameters on the left and click "Predict Diabetes Risk" to get your personalized risk assessment.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Feature Visualization Section -->
+        <section class="visualization-section" id="visualizationSection" style="display: none;">
+            <div class="section-card">
+                <h2>📊 Your Health Metrics Comparison</h2>
+                <p class="chart-description">Compare your values against healthy ranges</p>
+                <div class="chart-container">
+                    <canvas id="featureChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Additional Information Section -->
+        <section class="additional-info-section">
+            <div class="section-card">
+                <!-- About the Model -->
+                <div class="collapsible-section">
+                    <button class="collapsible" id="modelToggle">
+                        <span>🤖 About the Model</span>
+                        <span class="toggle-icon">▼</span>
+                    </button>
+                    <div class="collapsible-content" id="modelContent">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>Model Type:</strong>
+                                <p>Random Forest Classifier</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Accuracy:</strong>
+                                <p>84%</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Dataset:</strong>
+                                <p>Pima Indians Diabetes Dataset</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Sample Size:</strong>
+                                <p>768 female patients of Pima Indian heritage</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Features:</strong>
+                                <p>8 diagnostic measurements</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Target Classes:</strong>
+                                <p>2 (Diabetic / Non-Diabetic)</p>
+                            </div>
+                        </div>
+                        <p class="model-description">
+                            The Random Forest algorithm creates multiple decision trees and merges them together to get a more accurate and stable prediction. It's particularly effective for medical diagnosis due to its ability to handle non-linear relationships and provide feature importance rankings.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Understanding Your Results -->
+                <div class="collapsible-section">
+                    <button class="collapsible" id="resultsToggle">
+                        <span>📖 Understanding Your Results</span>
+                        <span class="toggle-icon">▼</span>
+                    </button>
+                    <div class="collapsible-content" id="resultsContentInfo">
+                        <h4>Risk Factors Explained</h4>
+                        <ul class="explanation-list">
+                            <li><strong>Glucose Level:</strong> High blood glucose is the primary indicator of diabetes. Levels above 140 mg/dL after eating may indicate impaired glucose tolerance.</li>
+                            <li><strong>BMI:</strong> Body Mass Index above 30 significantly increases diabetes risk due to insulin resistance associated with excess body fat.</li>
+                            <li><strong>Age:</strong> Risk increases with age, particularly after 45 years, due to decreased insulin production and sensitivity.</li>
+                            <li><strong>Family History:</strong> The Diabetes Pedigree Function represents genetic predisposition. Higher values indicate stronger family history.</li>
+                            <li><strong>Blood Pressure:</strong> Elevated blood pressure (≥90 mm Hg diastolic) is often associated with metabolic syndrome and diabetes.</li>
+                            <li><strong>Insulin:</strong> Very high or very low insulin levels can indicate insulin resistance or beta-cell dysfunction.</li>
+                        </ul>
+
+                        <h4>What To Do Next</h4>
+                        <p><strong>If High Risk:</strong></p>
+                        <ul class="explanation-list">
+                            <li>Schedule an appointment with your healthcare provider immediately</li>
+                            <li>Request comprehensive diabetes screening tests (HbA1c, fasting glucose)</li>
+                            <li>Discuss lifestyle modifications and potential interventions</li>
+                        </ul>
+
+                        <p><strong>General Health Tips:</strong></p>
+                        <ul class="explanation-list">
+                            <li>Maintain a balanced diet rich in vegetables, whole grains, and lean proteins</li>
+                            <li>Limit refined sugars and processed carbohydrates</li>
+                            <li>Engage in at least 150 minutes of moderate exercise per week</li>
+                            <li>Maintain a healthy weight (BMI 18.5-24.9)</li>
+                            <li>Monitor your blood pressure and glucose levels regularly</li>
+                            <li>Avoid smoking and limit alcohol consumption</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="disclaimer-footer">
+                <strong>⚠️ Medical Disclaimer:</strong> This AI assistant provides general health information and should not replace professional medical advice. Always consult with qualified healthcare providers for diagnosis and treatment. For emergencies, call 911 immediately.
+            </div>
+            <p>© 2025 Diabetes Prediction &amp; AI Medical Assistant | For Educational Purposes Only</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
